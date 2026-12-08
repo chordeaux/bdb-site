@@ -59,6 +59,7 @@ const bdbItems: DropdownItem[] = [
   { label: "About", href: "/about" },
   { label: "Events", href: "/events" },
   { label: "Clubs", href: "/clubs" },
+  { label: "Vote", href: "/vote" },
   { label: "Member Portal", href: "https://my.bdbcs.fr/login/", external: true },
 ];
 

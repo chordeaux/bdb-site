@@ -1,0 +1,63 @@
+/**
+ * Voting schedule + feature flags, read from env vars.
+ *
+ *   VOTE_OPENS_AT   ISO date with offset, e.g. 2026-12-01T09:00:00+01:00
+ *   VOTE_CLOSES_AT  ISO date with offset
+ *   VOTE_MOCK_AUTH  "true" to enable the placeholder email login (testing only;
+ *                   always refused on the Vercel production deployment)
+ *
+ * Missing/invalid dates — including dates without an explicit timezone — keep the vote closed.
+ */
+
+type Env = Record<string, string | undefined>;
+
+export type VotingPhase = "before" | "open" | "after";
+
+export interface VoteSchedule {
+  opensAt: Date | null;
+  closesAt: Date | null;
+}
+
+// Require an explicit offset: a bare "2026-12-01T09:00:00" would silently be read as UTC on Vercel.
+const HAS_TIMEZONE = /(Z|[+-]\d{2}:\d{2})$/;
+
+function parseDate(value: string | undefined): Date | null {
+  if (!value || !HAS_TIMEZONE.test(value.trim())) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export function parseSchedule(env: Env): VoteSchedule {
+  const opensAt = parseDate(env.VOTE_OPENS_AT);
+  const closesAt = parseDate(env.VOTE_CLOSES_AT);
+  if (!opensAt || !closesAt || closesAt <= opensAt) {
+    return { opensAt: null, closesAt: null };
+  }
+  return { opensAt, closesAt };
+}
+
+export function getVotingPhase(now: Date, schedule: VoteSchedule): VotingPhase {
+  const { opensAt, closesAt } = schedule;
+  if (!opensAt || !closesAt || now < opensAt) return "before";
+  if (now >= closesAt) return "after";
+  return "open";
+}
+
+export function isMockAuthEnabled(env: Env): boolean {
+  return env.VOTE_MOCK_AUTH === "true" && env.VERCEL_ENV !== "production";
+}
+
+/**
+ * The in-memory PGlite DB loses votes on restart and is per-process, so it must
+ * never back a real election. Allowed in dev; in production builds only with an
+ * explicit VOTE_ALLOW_PGLITE=true (local e2e), and never on Vercel production.
+ */
+export function isPgliteAllowed(env: Env): boolean {
+  if (env.VERCEL_ENV === "production") return false;
+  if (env.NODE_ENV !== "production") return true;
+  return env.VOTE_ALLOW_PGLITE === "true";
+}
+
+export function getSchedule(): VoteSchedule {
+  return parseSchedule(process.env);
+}

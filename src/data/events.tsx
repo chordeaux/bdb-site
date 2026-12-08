@@ -1,5 +1,12 @@
 import React from 'react';
 
+export interface EventImage {
+  /** Path under /public, e.g. "/events/bdb-gala/1.jpg" */
+  src: string
+  /** Short description of the photo, for screen readers */
+  alt: string
+}
+
 export interface Event {
   slug: string
   title: string
@@ -7,14 +14,28 @@ export interface Event {
   location: string
   description: string
   body: React.ReactNode
+  /**
+   * Optional photo gallery shown below the body on the event page.
+   * Put the files in public/events/<slug>/ and list them here.
+   * Leave it out and the page shows no gallery.
+   */
+  images?: EventImage[]
 }
 
 export const Events: Event[] = [
   {
+    slug: "ww26",
+    title: "Welcome Week 2026",
+    date: "August-September 2026",
+    location: "Campus/Versailles/Paris",
+    description: "The welcome weeks kicks off the year allowing new students to meet and bond with their seniors, and form strong connections from the get go. We also provide several events which allow new students to get accustomed with the campus, as well as the surrouding areas such as Versailles, and Paris.",
+    body: "j"
+  },
+  {
     slug: "bdb-gala",
     title: "BDB Gala",
     date: "June 2026",
-    location: "TBD",
+    location: "Chateau de Villiers",
     description:
       "The highlight of the year. A night at a chateau with fancy food, music, and good company for all bachelor students.",
     body: "The BDB Gala is the most anticipated event of the year. Set in a chateau, it's a night of fancy bites, great music, and unforgettable moments with your fellow bachelor students. Dress up and come ready to celebrate. Tickets are made available to all bachelor students in the weeks leading up to the event.",
@@ -61,14 +82,5 @@ In the meantime, there’s only one thing to do :
       .map((line, i) => <p key ={i}>{line}</p>)}
       </>
     )
-  },
-  {
-    slug: "bdb-gala",
-    title: "BDB Gala",
-    date: "June 2026",
-    location: "TBD",
-    description:
-      "The highlight of the year. A night at a chateau with fancy food, music, and good company for all bachelor students.",
-    body: "The BDB Gala is the most anticipated event of the year. Set in a chateau, it's a night of fancy bites, great music, and unforgettable moments with your fellow bachelor students. Dress up and come ready to celebrate. Tickets are made available to all bachelor students in the weeks leading up to the event.",
   },
 ]

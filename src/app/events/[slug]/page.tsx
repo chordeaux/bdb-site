@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import EventCarousel from "@/components/EventCarousel";
 import { Events } from "@/data/events";
 
 export function generateStaticParams() {
@@ -44,6 +45,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           <div className="text-base leading-8 text-zinc-600 dark:text-zinc-400">
             {event.body}
           </div>
+          {event.images && event.images.length > 0 && (
+            <div className="mt-12">
+              <EventCarousel images={event.images} title={event.title} />
+            </div>
+          )}
         </div>
       </section>
 
