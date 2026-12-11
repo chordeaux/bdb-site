@@ -21,6 +21,8 @@ export interface SchoolIdentity {
   email: string | null;
   givenName: string | null;
   familyName: string | null;
+  /** The `name` claim ("First Last"), used when the split names are missing or swapped. */
+  fullName?: string | null;
   birthdate: string | null;
 }
 
@@ -115,33 +117,76 @@ function prefixTokens(a: string[], b: string[]): boolean {
   return short.length > 0 && short.every((t, i) => t === long[i]);
 }
 
-/**
- * Find the member behind a school login.
- *  1. Exact email match.
- *  2. Otherwise by name: same last name, first names agree (one may have extra given names),
- *     birthdates not contradicting. Must be unambiguous — two candidates ⇒ no match (fail closed).
- * Name matching exists because the 1A emails in the list were generated from names
- * and some official addresses differ (extra given names, shortened last names, "…2" suffixes).
- */
-export function findMember(identity: SchoolIdentity, members: readonly Member[]): Member | null {
-  const email = identity.email?.trim().toLowerCase();
-  if (email) {
-    const byEmail = members.find((m) => m.email === email);
-    if (byEmail) return byEmail;
-  }
+export type MatchVia = "email" | "name" | "name-loose";
 
-  const family = nameTokens(identity.familyName);
-  const given = nameTokens(identity.givenName);
-  if (!family.length || !given.length) return null;
-
-  let candidates = members.filter(
-    (m) => sameTokens(nameTokens(m.last_name), family) && prefixTokens(nameTokens(m.first_name), given),
-  );
-  const birthdate = identity.birthdate?.slice(0, 10);
+/** Keep only candidates whose birthdate doesn't contradict; use it to break ties. Unique or null. */
+function pickOne(candidates: Member[], birthdate: string | undefined): Member | null {
   if (birthdate) candidates = candidates.filter((m) => !m.birthdate || m.birthdate === birthdate);
   if (candidates.length > 1 && birthdate) {
     const exact = candidates.filter((m) => m.birthdate === birthdate);
     if (exact.length === 1) candidates = exact;
   }
   return candidates.length === 1 ? candidates[0] : null;
+}
+
+/**
+ * Find the member behind a school login, and say how.
+ *  1. email: exact email match.
+ *  2. name: same last name, first names agree (one may have extra given names).
+ *  3. name-loose: order doesn't matter (first/last swapped, or only a full `name`):
+ *     the member's last name and first given name appear in the login's names, and one side's
+ *     names contain all of the other's (no unexplained extra surname).
+ * Name matches need birthdates not to contradict and must be unambiguous — two candidates ⇒ no
+ * match (fail closed). Needed because people log in to ViaRezo with personal emails, and because
+ * the 1A emails in the list were generated from names.
+ */
+export function matchMember(
+  identity: SchoolIdentity,
+  members: readonly Member[],
+): { member: Member; via: MatchVia } | null {
+  const email = identity.email?.trim().toLowerCase();
+  if (email) {
+    const byEmail = members.find((m) => m.email === email);
+    if (byEmail) return { member: byEmail, via: "email" };
+  }
+  const birthdate = identity.birthdate?.slice(0, 10) || undefined;
+
+  const family = nameTokens(identity.familyName);
+  const given = nameTokens(identity.givenName);
+  if (family.length && given.length) {
+    const strict = pickOne(
+      members.filter(
+        (m) => sameTokens(nameTokens(m.last_name), family) && prefixTokens(nameTokens(m.first_name), given),
+      ),
+      birthdate,
+    );
+    if (strict) return { member: strict, via: "name" };
+  }
+
+  const words = [...given, ...family, ...nameTokens(identity.fullName)];
+  if (words.length < 2) return null; // a single word is never enough to identify someone
+  const all = new Set(words);
+  const loose = members.filter((m) => {
+    const last = nameTokens(m.last_name);
+    const first = nameTokens(m.first_name);
+    if (!last.length || !first.length || !all.has(first[0]) || !last.every((t) => all.has(t))) return false;
+    // One side's names must contain the other's: extra given names are fine, a different surname isn't.
+    const mine = new Set([...first, ...last]);
+    return [...all].every((t) => mine.has(t)) || [...mine].every((t) => all.has(t));
+  });
+  let found = pickOne(loose, birthdate);
+  if (!found && loose.length > 1) {
+    // Several partial matches: accept the one whose names are exactly the login's names, if unique.
+    const exact = loose.filter((m) => {
+      const mine = new Set([...nameTokens(m.first_name), ...nameTokens(m.last_name)]);
+      return mine.size === all.size && [...all].every((t) => mine.has(t));
+    });
+    found = pickOne(exact, birthdate);
+  }
+  return found ? { member: found, via: "name-loose" } : null;
+}
+
+/** The member behind a school login, or null. See `matchMember`. */
+export function findMember(identity: SchoolIdentity, members: readonly Member[]): Member | null {
+  return matchMember(identity, members)?.member ?? null;
 }

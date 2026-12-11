@@ -100,6 +100,7 @@ export async function completeLogin(
     email: normalizeMemberId(info.email),
     givenName: str(info.given_name) ?? str(info.first_name),
     familyName: str(info.family_name) ?? str(info.last_name),
+    fullName: str(info.name),
     birthdate: str(info.birthdate),
   };
 }

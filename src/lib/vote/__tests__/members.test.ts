@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findMember, nameTokens, parseCsv, parseMembersCsv, type Member, type SchoolIdentity } from "../members";
+import { findMember, matchMember, nameTokens, parseCsv, parseMembersCsv, type Member, type SchoolIdentity } from "../members";
 
 const m = (first_name: string, last_name: string, email: string, birthdate = ""): Member => ({
   email,
@@ -23,6 +23,8 @@ const LIST = [
   m("Antoine", "Valette", "antoine.valette2@student-cs.fr", "2008-02-02"),
   m("Sam", "Lee", "sam.lee@student-cs.fr"),
   m("Sam", "Lee", "sam.lee2@student-cs.fr"),
+  m("Ali", "Ali", "ali.ali@student-cs.fr"),
+  m("Minh Anh", "Nguyen", "minh-anh.nguyen@student-cs.fr"),
 ];
 
 describe("parseCsv", () => {
@@ -99,6 +101,22 @@ describe("findMember", () => {
 
   it("rejects a name match whose birthdate contradicts the list", () => {
     expect(findMember(who("Antoine", "Valette", { birthdate: "1999-09-09" }), LIST)).toBeNull();
+  });
+
+  it("matches a personal-email login by name, whatever the name order", () => {
+    const personal = { email: "someone@gmail.com" };
+    expect(matchMember(who("Minh Anh", "Nguyen", personal), LIST)).toMatchObject({ via: "name", member: { email: "minh-anh.nguyen@student-cs.fr" } });
+    expect(matchMember(who("Nguyen", "Minh Anh", personal), LIST)).toMatchObject({ via: "name-loose", member: { email: "minh-anh.nguyen@student-cs.fr" } });
+    expect(findMember(who(null, null, { ...personal, fullName: "NGUYEN Minh Anh" }), LIST)?.email).toBe("minh-anh.nguyen@student-cs.fr");
+    expect(findMember(who(null, null, { fullName: "Ali Ali" }), LIST)?.email).toBe("ali.ali@student-cs.fr");
+    expect(matchMember(who(null, null, { email: "MINH-ANH.NGUYEN@student-cs.fr" }), LIST)?.via).toBe("email");
+  });
+
+  it("refuses loose name matches that are ambiguous, add a surname, or are a single word", () => {
+    expect(findMember(who(null, null, { fullName: "Lee Sam" }), LIST)).toBeNull(); // two Sam Lees
+    expect(findMember(who(null, null, { fullName: "Minh Nguyen Tran" }), LIST)).toBeNull(); // extra surname
+    expect(findMember(who(null, null, { fullName: "Nguyen" }), LIST)).toBeNull();
+    expect(findMember(who(null, null, { fullName: "Anh Nguyen" }), LIST)).toBeNull(); // not the first given name
   });
 
   it("returns null with nothing to go on", () => {

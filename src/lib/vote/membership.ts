@@ -1,6 +1,6 @@
 import { isMockAuthEnabled } from "./config";
 import type { VoteDb } from "./db";
-import { findMember, type Member, type SchoolIdentity } from "./members";
+import { matchMember, type Member, type SchoolIdentity } from "./members";
 
 type Env = Record<string, string | undefined>;
 
@@ -31,5 +31,12 @@ export async function isMember(memberId: string, db: VoteDb, env: Env = process.
  */
 export async function resolveMemberId(identity: SchoolIdentity, db: VoteDb): Promise<string | null> {
   const members = await db.query<Member>(`SELECT email, first_name, last_name, year, birthdate FROM members`);
-  return findMember(identity, members)?.email ?? identity.email?.trim().toLowerCase() ?? null;
+  const match = matchMember(identity, members);
+  // How the login was matched — never the person's identity.
+  console.info(
+    match
+      ? `[vote] member matched by ${match.via}`
+      : `[vote] no member match (has email: ${!!identity.email}, given: ${!!identity.givenName}, family: ${!!identity.familyName}, full name: ${!!identity.fullName})`,
+  );
+  return match?.member.email ?? identity.email?.trim().toLowerCase() ?? null;
 }
