@@ -1,19 +1,35 @@
 import { isMockAuthEnabled } from "./config";
+import type { VoteDb } from "./db";
+import { findMember, type Member, type SchoolIdentity } from "./members";
 
 type Env = Record<string, string | undefined>;
 
 /**
- * PLACEHOLDER — replace with a lookup against the real BDB member system
- * (e.g. the my.bdbcs.fr portal) once its API is known.
+ * Membership = being in the `members` table (cotisants, imported from data/members.csv).
  *
- * Currently: only when VOTE_MOCK_AUTH=true, a member is anyone listed in
- * VOTE_MOCK_MEMBERS (comma-separated emails). Otherwise fails closed.
+ * The session's member id is the member's email *as written in the list* (see
+ * `resolveMemberId`), so this is a plain lookup. In test mode (VOTE_MOCK_AUTH=true)
+ * emails in VOTE_MOCK_MEMBERS count too.
  */
-export async function isMember(memberId: string, env: Env = process.env): Promise<boolean> {
-  if (!isMockAuthEnabled(env) || !memberId) return false;
-  const members = (env.VOTE_MOCK_MEMBERS ?? "")
-    .split(",")
-    .map((m) => m.trim().toLowerCase())
-    .filter(Boolean);
-  return members.includes(memberId.toLowerCase());
+export async function isMember(memberId: string, db: VoteDb, env: Env = process.env): Promise<boolean> {
+  const id = memberId.trim().toLowerCase();
+  if (!id) return false;
+  if (isMockAuthEnabled(env)) {
+    const mock = (env.VOTE_MOCK_MEMBERS ?? "").split(",").map((m) => m.trim().toLowerCase());
+    if (mock.includes(id)) return true;
+  }
+  const rows = await db.query(`SELECT 1 FROM members WHERE email = $1`, [id]);
+  return rows.length > 0;
+}
+
+/**
+ * After a school login: which id should the session carry?
+ * - a member (matched by email, or by name when the listed email was guessed wrong) → the listed email,
+ *   so each membership gets exactly one vote whatever address the school login reports;
+ * - anyone else → their school email (they'll see "Membership required");
+ * - null if the login gave us nothing to identify them with.
+ */
+export async function resolveMemberId(identity: SchoolIdentity, db: VoteDb): Promise<string | null> {
+  const members = await db.query<Member>(`SELECT email, first_name, last_name, year, birthdate FROM members`);
+  return findMember(identity, members)?.email ?? identity.email?.trim().toLowerCase() ?? null;
 }

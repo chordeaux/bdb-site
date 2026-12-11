@@ -12,10 +12,14 @@
     "test:e2e": "next build && playwright test",
     "typecheck": "tsc --noEmit",
     "vote:db-setup": "node --experimental-strip-types --no-warnings --env-file-if-exists=.env.local scripts/vote-db-setup.mjs",
-    "vote:results": "node --env-file-if-exists=.env.local scripts/vote-results.mjs"
+    "vote:members-import": "node --experimental-strip-types --no-warnings --env-file-if-exists=.env.local scripts/vote-members-import.mjs",
+    "vote:results": "node --env-file-if-exists=.env.local scripts/vote-results.mjs",
+    "vote:reset": "node --env-file-if-exists=.env.local scripts/vote-reset.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23",
     "@neondatabase/serverless": "^1.2.0",
     "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
@@ -24,6 +28,7 @@
     "lucide-react": "^0.563.0",
     "next": "16.1.6",
     "ogl": "^1.0.11",
+    "openid-client": "^6.0.0",
     "radix-ui": "^1.4.3",
     "react": "19.2.3",
     "react-dom": "19.2.3",

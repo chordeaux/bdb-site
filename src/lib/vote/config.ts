@@ -58,6 +58,34 @@ export function isPgliteAllowed(env: Env): boolean {
   return env.VOTE_ALLOW_PGLITE === "true";
 }
 
+/** ViaRezo's OIDC issuer (its discovery doc lives at <issuer>/.well-known/openid-configuration). */
+export const DEFAULT_OIDC_ISSUER = "https://moncompte.viarezo.fr";
+
+export interface OidcSettings {
+  issuer: string;
+  clientId: string;
+  clientSecret: string;
+  /** Exact callback URL registered with ViaRezo; null ⇒ derived from the request (`<origin>/vote/callback`). */
+  redirectUri: string | null;
+}
+
+/**
+ * School login (ViaRezo OIDC). Enabled once VIAREZO_CLIENT_ID and VIAREZO_CLIENT_SECRET are set.
+ *   VOTE_OIDC_REDIRECT_URI  optional, e.g. https://bdbcs.fr/vote/callback
+ *   VOTE_OIDC_ISSUER        optional override of the issuer
+ */
+export function getOidcSettings(env: Env): OidcSettings | null {
+  const clientId = env.VIAREZO_CLIENT_ID?.trim();
+  const clientSecret = env.VIAREZO_CLIENT_SECRET?.trim();
+  if (!clientId || !clientSecret) return null;
+  return {
+    issuer: env.VOTE_OIDC_ISSUER?.trim() || DEFAULT_OIDC_ISSUER,
+    clientId,
+    clientSecret,
+    redirectUri: env.VOTE_OIDC_REDIRECT_URI?.trim() || null,
+  };
+}
+
 export function getSchedule(): VoteSchedule {
   return parseSchedule(process.env);
 }

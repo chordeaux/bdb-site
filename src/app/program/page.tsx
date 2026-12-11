@@ -27,6 +27,11 @@ const programs = [
     description: "A multidisciplinary programme partnered with ESSEC Business School and Sciences Po integrating engineering sciences with humanities and social sciences.",
     href: "https://www.centralesupelec.fr/programmes/bachelor-hepta",
   },
+  {
+    name: "Bachelor of Engineering (Korea University)",
+    description: "A new double-degree programme with Korea University, starting in 2027: two years at Paris-Saclay, then two in Seoul specialising in mechanical engineering or materials science.",
+    href: "https://www.centralesupelec.fr/programmes/bachelor-engineering-korea-university-joint-program",
+  },
 ];
 
 export default function Program() {
@@ -50,7 +55,7 @@ export default function Program() {
       <section className="border-b border-zinc-200 dark:border-zinc-800">
         <div className="mx-auto max-w-6xl px-6 py-20">
           <p className="mb-12 max-w-3xl text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            CentraleSupélec offers five distinct bachelor programmes, each designed
+            CentraleSupélec offers six distinct bachelor programmes, each designed
             to provide a rigorous scientific and engineering foundation while
             opening pathways into specialised fields and international careers.
           </p>

@@ -51,18 +51,19 @@ export async function signInAction(_prev: ActionState, formData: FormData): Prom
 
 export async function signOutAction(): Promise<void> {
   await endSession();
-  revalidatePath("/vote");
+  revalidatePath("/vote", "layout"); // also /vote/results
 }
 
 export async function castVoteAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   try {
+    const db = await getDb();
     const result = await castVote({
-      db: await getDb(),
+      db,
       now: new Date(),
       schedule: getSchedule(),
       memberId: await getSessionMemberId(),
       toVoterKey: (id) => voterKey(id, process.env.VOTE_VOTER_PEPPER),
-      isMember: (id) => isMember(id),
+      isMember: (id) => isMember(id, db),
       validChoiceIds: getChoiceIds(),
       choiceId: formData.get("choice"),
     });

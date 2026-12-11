@@ -12,7 +12,8 @@ function isPast(dateStr: string): boolean {
   if (!dateStr) return false;
   let d = new Date(dateStr);
   if (isNaN(d.getTime())) {
-    const m = dateStr.match(/^(\w+)\s+(\d{4})$/);
+    // "June 2026", or a range like "August-September 2026" (uses the last month)
+    const m = dateStr.match(/^(?:\w+\s*[-–]\s*)?(\w+)\s+(\d{4})$/);
     if (m) d = new Date(`${m[1]} 1, ${m[2]}`);
   }
   return !isNaN(d.getTime()) && d < new Date();

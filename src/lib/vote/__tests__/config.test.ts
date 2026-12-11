@@ -1,5 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { getVotingPhase, parseSchedule, isMockAuthEnabled, isPgliteAllowed } from "../config";
+import {
+  DEFAULT_OIDC_ISSUER,
+  getOidcSettings,
+  getVotingPhase,
+  parseSchedule,
+  isMockAuthEnabled,
+  isPgliteAllowed,
+} from "../config";
+
+describe("getOidcSettings", () => {
+  it("is off until both client id and secret are set", () => {
+    expect(getOidcSettings({})).toBeNull();
+    expect(getOidcSettings({ VIAREZO_CLIENT_ID: "id" })).toBeNull();
+    expect(getOidcSettings({ VIAREZO_CLIENT_ID: "id", VIAREZO_CLIENT_SECRET: "  " })).toBeNull();
+  });
+
+  it("defaults the issuer to ViaRezo and the redirect URI to the request origin", () => {
+    expect(getOidcSettings({ VIAREZO_CLIENT_ID: "id", VIAREZO_CLIENT_SECRET: "secret" })).toEqual({
+      issuer: DEFAULT_OIDC_ISSUER,
+      clientId: "id",
+      clientSecret: "secret",
+      redirectUri: null,
+    });
+  });
+
+  it("accepts an explicit redirect URI", () => {
+    const s = getOidcSettings({
+      VIAREZO_CLIENT_ID: "id",
+      VIAREZO_CLIENT_SECRET: "secret",
+      VOTE_OIDC_REDIRECT_URI: "https://example.org/vote/callback",
+    });
+    expect(s?.redirectUri).toBe("https://example.org/vote/callback");
+  });
+});
 
 const OPENS = "2026-12-01T09:00:00+01:00";
 const CLOSES = "2026-12-03T18:00:00+01:00";

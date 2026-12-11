@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { Vote as VoteIcon } from "lucide-react";
 
 type DropdownItem = {
   label: string;
@@ -59,7 +60,6 @@ const bdbItems: DropdownItem[] = [
   { label: "About", href: "/about" },
   { label: "Events", href: "/events" },
   { label: "Clubs", href: "/clubs" },
-  { label: "Vote", href: "/vote" },
   { label: "Member Portal", href: "https://my.bdbcs.fr/login/", external: true },
 ];
 
@@ -101,11 +101,27 @@ export default function Navbar() {
           >
             Contact Us
           </a>
+
+          <a
+            href="/vote"
+            className="vote-bubble animate-in fade-in slide-in-from-top-2 fill-mode-both duration-500 delay-700 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold text-zinc-900 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:text-zinc-50"
+          >
+            <VoteIcon className="h-4 w-4" aria-hidden />
+            Vote
+          </a>
         </div>
 
-        {/* Hamburger button — mobile only */}
+        {/* Mobile: vote bubble + hamburger */}
+        <div className="md:hidden flex items-center gap-2">
+        <a
+          href="/vote"
+          className="vote-bubble inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-sm font-semibold text-zinc-900 shadow-sm dark:text-zinc-50"
+        >
+          <VoteIcon className="h-4 w-4" aria-hidden />
+          Vote
+        </a>
         <button
-          className="md:hidden flex items-center justify-center p-2 rounded-md text-zinc-600 dark:text-zinc-400 hover:text-brand-blue dark:hover:text-brand-blue"
+          className="flex items-center justify-center p-2 rounded-md text-zinc-600 dark:text-zinc-400 hover:text-brand-blue dark:hover:text-brand-blue"
           onClick={() => setMobileOpen((v) => !v)}
           aria-label="Toggle menu"
         >
@@ -119,6 +135,7 @@ export default function Navbar() {
             </svg>
           )}
         </button>
+        </div>
       </div>
 
       {/* Mobile menu */}

@@ -8,9 +8,13 @@ interface LoginCardProps {
   action: FormAction;
   /** Placeholder email login is only usable when VOTE_MOCK_AUTH=true. */
   enabled: boolean;
+  /** School (ViaRezo OIDC) login is configured: show the "Sign in with ViaRezo" button. */
+  oidcEnabled?: boolean;
+  /** Message from a school login that didn't complete (`/vote?login=…`). */
+  error?: string | null;
 }
 
-export default function LoginCard({ action, enabled }: LoginCardProps) {
+export default function LoginCard({ action, enabled, oidcEnabled = false, error = null }: LoginCardProps) {
   const [state, formAction, pending] = useActionState(action, null);
 
   return (
@@ -21,9 +25,34 @@ export default function LoginCard({ action, enabled }: LoginCardProps) {
         </div>
         <h2 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100">Sign in to vote</h2>
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Use your BDB member account. Only members who have paid their membership can vote.
+          Use your school account. Only BDB members who have paid their membership (cotisants) can vote.
         </p>
       </div>
+
+      {error && (
+        <p role="alert" className="mb-4 text-center text-sm text-destructive">
+          {error}
+        </p>
+      )}
+
+      {oidcEnabled && (
+        <div className="space-y-3">
+          {/* Plain <a>: /vote/login is a route handler that redirects off-site, not a page to prefetch. */}
+          <a
+            href="/vote/login"
+            className="inline-flex w-full items-center justify-center rounded-full bg-brand-blue px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-blue/90"
+          >
+            Sign in with ViaRezo
+          </a>
+          <p className="text-center text-xs text-zinc-500 dark:text-zinc-400">
+            You&apos;ll be sent to the school login page, then brought back here.
+          </p>
+        </div>
+      )}
+
+      {oidcEnabled && enabled && (
+        <p className="my-6 text-center text-xs font-semibold uppercase tracking-widest text-zinc-400">or (test mode)</p>
+      )}
 
       {enabled ? (
         <form action={formAction} className="space-y-4">
@@ -54,7 +83,7 @@ export default function LoginCard({ action, enabled }: LoginCardProps) {
             </p>
           )}
         </form>
-      ) : (
+      ) : oidcEnabled ? null : (
         <p className="rounded-xl bg-zinc-50 px-4 py-3 text-center text-sm text-zinc-600 dark:bg-zinc-800/50 dark:text-zinc-400">
           Member login is being set up and will be available here soon.
         </p>

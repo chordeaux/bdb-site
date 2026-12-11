@@ -1,11 +1,13 @@
-"use client";
-
 import Image from "next/image";
 import Particles from "@/components/Particles";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SGLogo from "@/components/SGLogo";
 import FadeIn from "@/components/FadeIn";
+import VotePromo from "@/components/VotePromo";
+
+// Rendered per request so the vote banner follows VOTE_OPENS_AT / VOTE_CLOSES_AT.
+export const dynamic = "force-dynamic";
 
 export default function Home() {
   return (
@@ -48,6 +50,8 @@ export default function Home() {
           </FadeIn>
         </div>
       </section>
+
+      <VotePromo />
 
       {/* Tagline + What we do */}
       <section className="border-t border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900">

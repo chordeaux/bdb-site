@@ -91,9 +91,6 @@ export default function BallotForm({ lists, action }: BallotFormProps) {
                   selected={selected === list.id}
                   onSelect={setSelected}
                 >
-                  {list.slogan && (
-                    <p className="text-sm italic text-zinc-500 dark:text-zinc-400">{list.slogan}</p>
-                  )}
                   <ul className="space-y-1.5 border-t border-zinc-100 pt-3 dark:border-zinc-800">
                     {list.members.map((m) => (
                       <li key={`${m.role}-${m.name}`} className="flex justify-between gap-4 text-sm">

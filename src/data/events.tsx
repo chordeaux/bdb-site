@@ -29,7 +29,37 @@ export const Events: Event[] = [
     date: "August-September 2026",
     location: "Campus/Versailles/Paris",
     description: "The welcome weeks kicks off the year allowing new students to meet and bond with their seniors, and form strong connections from the get go. We also provide several events which allow new students to get accustomed with the campus, as well as the surrouding areas such as Versailles, and Paris.",
-    body: "j"
+    body: (
+      <>
+        <p className="mb-6">
+          New year, new faces, and one unforgettable week to kick it all off. 🎉 To welcome the new students from
+          every bachelor, the BDB packed the start of the year with a full Welcome Week: the perfect way to make
+          friends, meet the 2A, and feel at home on campus from day one.
+        </p>
+        <p className="mb-3">Here&apos;s what went down:</p>
+        <ul className="mb-6 list-disc space-y-1 pl-6">
+          <li>🏦 A guided visit of Société Générale</li>
+          <li>👑 A day trip to Versailles</li>
+          <li>🗺️ A treasure hunt to discover every corner of campus</li>
+          <li>👨‍👩‍👧 A parents&apos; visit</li>
+          <li>🍽️ A welcome dinner with the administration and some of the 2A</li>
+          <li>🚌 A visit to Cergy for the AIDAMS students</li>
+          <li>🎶 A chill party to break the ice</li>
+          <li>🗼 A Paris trip with the BDI, followed by a party together</li>
+          <li>⚽ A sports day</li>
+          <li>🎬 An outdoor movie night</li>
+          <li>📝 A prank exam (don&apos;t worry, it didn&apos;t count)</li>
+          <li>🎲 A games night</li>
+          <li>🏠 A res crawl party night</li>
+          <li>💘 A blind date</li>
+          <li>🍻 And to close it all, a night out at a bar in Paris</li>
+        </ul>
+        <p>
+          A week of firsts, new friendships and memories that set the tone for the whole year. To everyone who
+          joined us: welcome to the bachelor family. 💙
+        </p>
+      </>
+    ),
   },
   {
     slug: "bdb-gala",

@@ -7,14 +7,16 @@ import Countdown from "@/components/vote/Countdown";
 import BallotForm from "@/components/vote/BallotForm";
 import LoginCard from "@/components/vote/LoginCard";
 import StatusCard from "@/components/vote/StatusCard";
-import { getSchedule, getVotingPhase, isMockAuthEnabled } from "@/lib/vote/config";
+import SignedInBar from "@/components/vote/SignedInBar";
+import { getOidcSettings, getSchedule, getVotingPhase, isMockAuthEnabled } from "@/lib/vote/config";
+import { loginErrorMessage } from "@/lib/vote/login-state";
 import { getSessionMemberId } from "@/lib/vote/auth";
 import { isMember } from "@/lib/vote/membership";
 import { getDb } from "@/lib/vote/db";
 import { hasVoted } from "@/lib/vote/vote";
 import { voterKey } from "@/lib/vote/session";
 import { CandidateLists } from "@/data/candidates";
-import { castVoteAction, signInAction, signOutAction } from "./actions";
+import { castVoteAction, signInAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -23,8 +25,6 @@ export const metadata: Metadata = {
   description: "Elect the next BDB bureau.",
   robots: { index: false },
 };
-
-const MEMBER_PORTAL = "https://my.bdbcs.fr/login/";
 
 function formatParis(date: Date): string {
   return new Intl.DateTimeFormat("en-GB", {
@@ -38,23 +38,7 @@ function formatParis(date: Date): string {
   }).format(date);
 }
 
-function SignedInBar({ memberId }: { memberId: string }) {
-  return (
-    <div className="mb-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
-      <span>
-        Signed in as <span className="font-medium text-zinc-800 dark:text-zinc-200">{memberId}</span>
-      </span>
-      <span aria-hidden>·</span>
-      <form action={signOutAction}>
-        <button type="submit" className="text-brand-blue hover:underline">
-          Sign out
-        </button>
-      </form>
-    </div>
-  );
-}
-
-async function VoteContent({ now }: { now: Date }) {
+async function VoteContent({ now, loginError }: { now: Date; loginError: string | null }) {
   const schedule = getSchedule();
   const phase = getVotingPhase(now, schedule);
 
@@ -87,36 +71,43 @@ async function VoteContent({ now }: { now: Date }) {
 
   const memberId = await getSessionMemberId();
   if (!memberId) {
-    return <LoginCard action={signInAction} enabled={isMockAuthEnabled(process.env)} />;
-  }
-
-  if (!(await isMember(memberId))) {
     return (
-      <>
-        <SignedInBar memberId={memberId} />
-        <StatusCard icon={UserX} tone="orange" title="Membership required">
-          <p>Only BDB members who have paid their membership can vote for the bureau.</p>
-          <p>
-            Think this is a mistake? Check your membership on the{" "}
-            <a href={MEMBER_PORTAL} target="_blank" rel="noopener noreferrer" className="text-brand-blue hover:underline">
-              Member Portal
-            </a>{" "}
-            or <a href="/contact" className="text-brand-blue hover:underline">contact the BDB</a>.
-          </p>
-        </StatusCard>
-      </>
+      <LoginCard
+        action={signInAction}
+        enabled={isMockAuthEnabled(process.env)}
+        oidcEnabled={getOidcSettings(process.env) !== null}
+        error={loginError}
+      />
     );
   }
 
+  let member: boolean;
   let voted: boolean;
   try {
-    voted = await hasVoted(await getDb(), voterKey(memberId, process.env.VOTE_VOTER_PEPPER));
+    const db = await getDb();
+    member = await isMember(memberId, db);
+    voted = member && (await hasVoted(db, voterKey(memberId, process.env.VOTE_VOTER_PEPPER)));
   } catch (err) {
     console.error("[vote] database unavailable:", err instanceof Error ? err.message : "unknown error");
     return (
       <StatusCard icon={TriangleAlert} tone="orange" title="Voting is temporarily unavailable">
         <p>Please try again in a few minutes.</p>
       </StatusCard>
+    );
+  }
+
+  if (!member) {
+    return (
+      <>
+        <SignedInBar memberId={memberId} />
+        <StatusCard icon={UserX} tone="orange" title="Membership required">
+          <p>Only BDB members who have paid their membership (cotisants) can vote for the bureau.</p>
+          <p>
+            Think this is a mistake?{" "}
+            <a href="/contact" className="text-brand-blue hover:underline">Contact the BDB</a> with the email shown above.
+          </p>
+        </StatusCard>
+      </>
     );
   }
 
@@ -144,8 +135,9 @@ async function VoteContent({ now }: { now: Date }) {
   );
 }
 
-export default async function VotePage() {
+export default async function VotePage({ searchParams }: { searchParams: Promise<{ login?: string | string[] }> }) {
   const now = new Date();
+  const loginError = loginErrorMessage((await searchParams).login);
 
   return (
     <div className="min-h-screen bg-white dark:bg-zinc-950">
@@ -175,7 +167,7 @@ export default async function VotePage() {
 
       <section className="mx-auto max-w-4xl px-6 py-16">
         <FadeIn duration={600}>
-          <VoteContent now={now} />
+          <VoteContent now={now} loginError={loginError} />
         </FadeIn>
       </section>
 

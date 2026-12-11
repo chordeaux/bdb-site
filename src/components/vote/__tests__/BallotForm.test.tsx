@@ -7,7 +7,7 @@ import type { CandidateList } from "@/data/candidates";
 import type { ActionState } from "@/lib/vote/types";
 
 const LISTS: CandidateList[] = [
-  { id: "list-a", name: "List A", slogan: "Alpha", members: [{ name: "Ann", role: "President" }] },
+  { id: "list-a", name: "List A", members: [{ name: "Ann", role: "President" }] },
   { id: "list-b", name: "List B", members: [{ name: "Ben", role: "President" }] },
 ];
 

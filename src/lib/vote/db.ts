@@ -1,7 +1,8 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { getChoiceIds } from "@/data/candidates";
 import { isPgliteAllowed } from "./config";
-import { SCHEMA_SQL, SEED_CHOICE_SQL } from "./schema";
+import { REPLACE_MEMBERS_SQL, SCHEMA_SQL, SEED_CHOICE_SQL } from "./schema";
+import { parseMembersCsv, type Member } from "./members";
 
 /**
  * Minimal DB interface so the vote logic runs on Neon in production and on
@@ -20,6 +21,45 @@ export { SCHEMA_SQL };
 export async function ensureSchema(db: VoteDb, choiceIds: readonly string[]): Promise<void> {
   for (const stmt of SCHEMA_SQL) await db.query(stmt);
   for (const id of choiceIds) await db.query(SEED_CHOICE_SQL, [id]);
+}
+
+/**
+ * Replace the member list in a transaction. Only for single-connection DBs (PGlite):
+ * over Neon's HTTP driver each query is its own request — the import script uses
+ * `sql.transaction()` instead.
+ */
+export async function replaceMembers(db: VoteDb, members: readonly Member[]): Promise<void> {
+  const cols = [
+    members.map((m) => m.email),
+    members.map((m) => m.first_name),
+    members.map((m) => m.last_name),
+    members.map((m) => m.year),
+    members.map((m) => m.birthdate),
+  ];
+  await db.query("BEGIN");
+  try {
+    await db.query(REPLACE_MEMBERS_SQL[0]);
+    await db.query(REPLACE_MEMBERS_SQL[1], cols);
+    await db.query("COMMIT");
+  } catch (err) {
+    await db.query("ROLLBACK");
+    throw err;
+  }
+}
+
+/** Local dev only: fill the in-memory DB from the git-ignored data/members.csv, if present. */
+async function loadLocalMembers(db: VoteDb): Promise<void> {
+  const { readFile } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  let text: string;
+  try {
+    text = await readFile(join(process.cwd(), "data", "members.csv"), "utf8");
+  } catch {
+    return;
+  }
+  const { members, errors } = parseMembersCsv(text);
+  if (errors.length) console.warn(`[vote] data/members.csv: ${errors.length} invalid row(s) skipped`);
+  await replaceMembers(db, members);
 }
 
 export function pgliteAdapter(pg: PGlite): VoteDb {
@@ -44,6 +84,7 @@ async function createDb(): Promise<VoteDb> {
     const { PGlite } = await import("@electric-sql/pglite");
     const db = pgliteAdapter(new PGlite());
     await ensureSchema(db, getChoiceIds());
+    await loadLocalMembers(db);
     return db;
   }
 

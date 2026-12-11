@@ -149,6 +149,14 @@
     height: 1px;
     background: linear-gradient(to right, transparent, var(--border) 15%, var(--border) 85%, transparent);
   }
+
+  /* Pill "bubble" for vote buttons: the header pastels inside, a brand-colour gradient ring around. */
+  .vote-bubble {
+    border: 1.5px solid transparent;
+    background:
+      linear-gradient(to right, var(--hg-a), var(--hg-b), var(--hg-c), var(--hg-d)) padding-box,
+      linear-gradient(to right, var(--brand-blue), var(--brand-orange), var(--brand-gold)) border-box;
+  }
 }
 
 @layer base {
