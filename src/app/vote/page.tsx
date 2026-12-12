@@ -103,8 +103,15 @@ async function VoteContent({ now, loginError }: { now: Date; loginError: string 
         <StatusCard icon={UserX} tone="orange" title="Membership required">
           <p>Only BDB members who have paid their membership (cotisants) can vote for the bureau.</p>
           <p>
-            Think this is a mistake?{" "}
-            <a href="/contact" className="text-brand-blue hover:underline">Contact the BDB</a> with the email shown above.
+            If you&apos;re sure you&apos;re a cotisant, contact Dimas Deffieux at{" "}
+            <a href="mailto:dimas.deffieux@student-cs.fr" className="text-brand-blue hover:underline">
+              dimas.deffieux@student-cs.fr
+            </a>{" "}
+            or{" "}
+            <a href="tel:+33608836104" className="whitespace-nowrap text-brand-blue hover:underline">
+              +33 6 08 83 61 04
+            </a>{" "}
+            with the email shown above, and we&apos;ll fix it so you can vote.
           </p>
         </StatusCard>
       </>
