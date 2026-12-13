@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  getEmailCodeSettings,
   DEFAULT_OIDC_ISSUER,
   getOidcSettings,
   getVotingPhase,
@@ -111,5 +112,22 @@ describe("isPgliteAllowed", () => {
     expect(isPgliteAllowed({ NODE_ENV: "production", VOTE_MOCK_AUTH: "true" })).toBe(false);
     expect(isPgliteAllowed({ NODE_ENV: "production", VOTE_ALLOW_PGLITE: "true" })).toBe(true);
     expect(isPgliteAllowed({ NODE_ENV: "production", VOTE_ALLOW_PGLITE: "true", VERCEL_ENV: "production" })).toBe(false);
+  });
+});
+
+describe("getEmailCodeSettings", () => {
+  it("sends through Resend once the key and sender are set", () => {
+    expect(getEmailCodeSettings({ RESEND_API_KEY: " re_x ", VOTE_EMAIL_FROM: "BDB <vote@bdbcs.fr>" })).toEqual({
+      kind: "resend",
+      apiKey: "re_x",
+      from: "BDB <vote@bdbcs.fr>",
+    });
+  });
+
+  it("is off without them, except in test mode where codes go to the log", () => {
+    expect(getEmailCodeSettings({})).toBeNull();
+    expect(getEmailCodeSettings({ RESEND_API_KEY: "re_x" })).toBeNull();
+    expect(getEmailCodeSettings({ VOTE_MOCK_AUTH: "true" })).toEqual({ kind: "log" });
+    expect(getEmailCodeSettings({ VOTE_MOCK_AUTH: "true", VERCEL_ENV: "production" })).toBeNull();
   });
 });

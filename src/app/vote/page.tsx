@@ -8,7 +8,7 @@ import BallotForm from "@/components/vote/BallotForm";
 import LoginCard from "@/components/vote/LoginCard";
 import StatusCard from "@/components/vote/StatusCard";
 import SignedInBar from "@/components/vote/SignedInBar";
-import { getOidcSettings, getSchedule, getVotingPhase, isMockAuthEnabled } from "@/lib/vote/config";
+import { getEmailCodeSettings, getOidcSettings, getSchedule, getVotingPhase, isMockAuthEnabled } from "@/lib/vote/config";
 import { loginErrorMessage } from "@/lib/vote/login-state";
 import { getSessionMemberId } from "@/lib/vote/auth";
 import { isMember } from "@/lib/vote/membership";
@@ -16,7 +16,7 @@ import { getDb } from "@/lib/vote/db";
 import { hasVoted } from "@/lib/vote/vote";
 import { voterKey } from "@/lib/vote/session";
 import { CandidateLists } from "@/data/candidates";
-import { castVoteAction, signInAction } from "./actions";
+import { castVoteAction, emailCodeAction, signInAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -76,6 +76,7 @@ async function VoteContent({ now, loginError }: { now: Date; loginError: string 
         action={signInAction}
         enabled={isMockAuthEnabled(process.env)}
         oidcEnabled={getOidcSettings(process.env) !== null}
+        emailCodeAction={getEmailCodeSettings(process.env) ? emailCodeAction : null}
         error={loginError}
       />
     );

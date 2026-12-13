@@ -85,6 +85,12 @@ no-auth / live flip) with different `VOTE_OPENS_AT`/`VOTE_CLOSES_AT`; see `playw
 kept in a 10-min signed `bdb_vote_login` cookie (`src/lib/vote/login-state.ts`, `oidc.ts`). Failures come back as
 `/vote?login=<code>`. No identity-provider data or tokens are stored — deliberately no auth library with DB tables.
 The mock email form (`signInAction`) still works alongside it when `VOTE_MOCK_AUTH=true`.
+**Second login = 6-digit email code** (for members without ViaRezo), enabled when `RESEND_API_KEY` + `VOTE_EMAIL_FROM`
+are set (in test mode without them, codes are printed to the server log). `emailCodeAction` (`actions.ts`, UI in
+`components/vote/EmailCodeForm.tsx`) only sends to an email *exactly* in `members` (never the name fallback — that would
+hand out other people's ballots) and answers the same either way. Codes live in `login_codes` (`email-code.ts`; keyed by
+HMAC(session secret, email), created on first use so no `vote:db-setup` is needed): 10 min, 5 tries, 1/min, 10/day,
+single use. The session carries the listed email, so ViaRezo and email logins share one voter key.
 
 **Membership = the `members` table** (cotisants), loaded from the git-ignored `data/members.csv`
 (`email,first_name,last_name,year,birthdate[,email_status]`) with `npm run vote:members-import`; the in-memory

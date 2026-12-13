@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 import { LockKeyhole } from "lucide-react";
-import type { FormAction } from "@/lib/vote/types";
+import type { EmailCodeAction, FormAction } from "@/lib/vote/types";
+import EmailCodeForm from "./EmailCodeForm";
 
 interface LoginCardProps {
   action: FormAction;
@@ -10,11 +11,19 @@ interface LoginCardProps {
   enabled: boolean;
   /** School (ViaRezo OIDC) login is configured: show the "Sign in with ViaRezo" button. */
   oidcEnabled?: boolean;
+  /** Email-code login is configured: show the "email me a code" form (for members without ViaRezo). */
+  emailCodeAction?: EmailCodeAction | null;
   /** Message from a school login that didn't complete (`/vote?login=…`). */
   error?: string | null;
 }
 
-export default function LoginCard({ action, enabled, oidcEnabled = false, error = null }: LoginCardProps) {
+export default function LoginCard({
+  action,
+  enabled,
+  oidcEnabled = false,
+  emailCodeAction = null,
+  error = null,
+}: LoginCardProps) {
   const [state, formAction, pending] = useActionState(action, null);
 
   return (
@@ -50,7 +59,15 @@ export default function LoginCard({ action, enabled, oidcEnabled = false, error 
         </div>
       )}
 
-      {oidcEnabled && enabled && (
+      {oidcEnabled && emailCodeAction && (
+        <p className="my-6 text-center text-xs font-semibold uppercase tracking-widest text-zinc-400">
+          No ViaRezo account?
+        </p>
+      )}
+
+      {emailCodeAction && <EmailCodeForm action={emailCodeAction} />}
+
+      {(oidcEnabled || emailCodeAction) && enabled && (
         <p className="my-6 text-center text-xs font-semibold uppercase tracking-widest text-zinc-400">or (test mode)</p>
       )}
 
@@ -83,7 +100,7 @@ export default function LoginCard({ action, enabled, oidcEnabled = false, error 
             </p>
           )}
         </form>
-      ) : oidcEnabled ? null : (
+      ) : oidcEnabled || emailCodeAction ? null : (
         <p className="rounded-xl bg-zinc-50 px-4 py-3 text-center text-sm text-zinc-600 dark:bg-zinc-800/50 dark:text-zinc-400">
           Member login is being set up and will be available here soon.
         </p>

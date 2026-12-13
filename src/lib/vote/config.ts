@@ -86,6 +86,21 @@ export function getOidcSettings(env: Env): OidcSettings | null {
   };
 }
 
+/** How login codes are delivered: through Resend, or printed to the server log (test mode only). */
+export type EmailCodeSettings = { kind: "resend"; apiKey: string; from: string } | { kind: "log" };
+
+/**
+ * Email-code login (for members without a ViaRezo account). Enabled once RESEND_API_KEY and
+ * VOTE_EMAIL_FROM (e.g. `BDB <vote@bdbcs.fr>`, on a domain verified in Resend) are set.
+ * In test mode (VOTE_MOCK_AUTH) without them, codes are printed to the server log instead.
+ */
+export function getEmailCodeSettings(env: Env): EmailCodeSettings | null {
+  const apiKey = env.RESEND_API_KEY?.trim();
+  const from = env.VOTE_EMAIL_FROM?.trim();
+  if (apiKey && from) return { kind: "resend", apiKey, from };
+  return isMockAuthEnabled(env) ? { kind: "log" } : null;
+}
+
 export function getSchedule(): VoteSchedule {
   return parseSchedule(process.env);
 }

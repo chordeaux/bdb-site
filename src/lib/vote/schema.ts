@@ -5,6 +5,19 @@
  * of their member id, see `voterKey`), `tallies` only holds counts.
  * No timestamps, no row linking a member to a choice.
  */
+/**
+ * Pending email login codes (see `email-code.ts`). Keyed by HMAC(secret, email), so no email is stored;
+ * a row is deleted as soon as its code is used. Never joined with voters/tallies.
+ */
+export const LOGIN_CODES_SQL = `CREATE TABLE IF NOT EXISTS login_codes (
+     email_key TEXT PRIMARY KEY,
+     code_hash TEXT NOT NULL,
+     expires_at TIMESTAMPTZ NOT NULL,
+     attempts INTEGER NOT NULL DEFAULT 0,
+     sends INTEGER NOT NULL DEFAULT 1,
+     last_sent_at TIMESTAMPTZ NOT NULL
+   )`;
+
 export const SCHEMA_SQL = [
   `CREATE TABLE IF NOT EXISTS voters (member_id TEXT PRIMARY KEY)`,
   `CREATE TABLE IF NOT EXISTS tallies (choice_id TEXT PRIMARY KEY, votes INTEGER NOT NULL DEFAULT 0)`,
@@ -16,6 +29,7 @@ export const SCHEMA_SQL = [
      year TEXT NOT NULL,
      birthdate TEXT NOT NULL DEFAULT ''
    )`,
+  LOGIN_CODES_SQL,
 ];
 
 /** Replace the whole member list: run both statements in one transaction. */
