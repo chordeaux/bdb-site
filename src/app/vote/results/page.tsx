@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import { Lock, ShieldAlert, TriangleAlert, Trophy } from "lucide-react";
+import { Lock, TriangleAlert, Trophy } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import StatusCard from "@/components/vote/StatusCard";
-import SignedInBar from "@/components/vote/SignedInBar";
-import { getOidcSettings, getSchedule, getVotingPhase } from "@/lib/vote/config";
-import { getSessionMemberId } from "@/lib/vote/auth";
+import { getSchedule, getVotingPhase } from "@/lib/vote/config";
 import { getDb } from "@/lib/vote/db";
-import { loginErrorMessage } from "@/lib/vote/login-state";
-import { getResults, getTurnout, isResultsAdmin, type Results, type Turnout } from "@/lib/vote/results";
+import { getResults, getTurnout, type Results, type Turnout } from "@/lib/vote/results";
 import { BLANK_CHOICE_ID, getChoiceLabel } from "@/data/candidates";
 import { cn } from "@/lib/utils";
 
@@ -97,44 +94,7 @@ function ResultsTable({ results }: { results: Results }) {
   );
 }
 
-async function ResultsContent({ loginError }: { loginError: string | null }) {
-  const memberId = await getSessionMemberId();
-
-  if (!memberId) {
-    const oidc = getOidcSettings(process.env) !== null;
-    return (
-      <StatusCard icon={Lock} tone="zinc" title="Sign in to see the results">
-        {loginError && (
-          <p role="alert" className="text-destructive">
-            {loginError}
-          </p>
-        )}
-        <p>This page is only for the election organisers.</p>
-        {oidc ? (
-          <a
-            href="/vote/login?next=results"
-            className="inline-flex items-center justify-center rounded-full bg-brand-blue px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-blue/90"
-          >
-            Sign in with ViaRezo
-          </a>
-        ) : (
-          <p>School login isn&apos;t configured yet.</p>
-        )}
-      </StatusCard>
-    );
-  }
-
-  if (!isResultsAdmin(memberId, process.env)) {
-    return (
-      <>
-        <SignedInBar memberId={memberId} />
-        <StatusCard icon={ShieldAlert} tone="orange" title="Not authorised">
-          <p>Only the election organisers can see this page.</p>
-        </StatusCard>
-      </>
-    );
-  }
-
+async function ResultsContent() {
   const schedule = getSchedule();
   const phase = getVotingPhase(new Date(), schedule);
   // Load data inside try/catch, render outside it (JSX errors wouldn't be caught here anyway).
@@ -158,7 +118,6 @@ async function ResultsContent({ loginError }: { loginError: string | null }) {
   if (data.sealed) {
     return (
       <>
-        <SignedInBar memberId={memberId} />
         <TurnoutStats t={data.turnout} />
         <StatusCard icon={Lock} tone="zinc" title="Results are sealed until voting closes">
           <p>
@@ -173,15 +132,13 @@ async function ResultsContent({ loginError }: { loginError: string | null }) {
   }
   return (
     <>
-      <SignedInBar memberId={memberId} />
       <TurnoutStats t={data.results} />
       <ResultsTable results={data.results} />
     </>
   );
 }
 
-export default async function ResultsPage({ searchParams }: { searchParams: Promise<{ login?: string | string[] }> }) {
-  const loginError = loginErrorMessage((await searchParams).login);
+export default function ResultsPage() {
   return (
     <div className="min-h-screen bg-white dark:bg-zinc-950">
       <Navbar />
@@ -192,7 +149,7 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
         </div>
       </div>
       <section className="mx-auto max-w-2xl px-6 py-16">
-        <ResultsContent loginError={loginError} />
+        <ResultsContent />
       </section>
       <Footer />
     </div>

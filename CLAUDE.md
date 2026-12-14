@@ -105,5 +105,4 @@ The session then carries the member's *listed* email, so each membership gets on
 follows the env dates) reuses `vote/Countdown` with `size="lg"`; hidden when the dates aren't set. The navbar Vote
 button and the promo CTA use the `.vote-bubble` class in `globals.css` (header pastels inside, brand-gradient ring).
 
-**Results:** `/vote/results`, only for `VOTE_ADMIN_EMAILS` (sign in via `/vote/login?next=results`, works after
-closing). Shows turnout live; tallies only once `VOTE_CLOSES_AT` has passed (same rule as `vote:results`).
+**Results:** `/vote/results` is public (no sign-in). Shows turnout live; tallies only once `VOTE_CLOSES_AT` has passed (same rule as `vote:results`).
