@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarClock } from "lucide-react";
+import { ArrowRight, BarChart3, CalendarClock } from "lucide-react";
 import Countdown from "@/components/vote/Countdown";
 import FadeIn from "@/components/FadeIn";
 import { CandidateLists } from "@/data/candidates";
@@ -54,8 +54,15 @@ export default function VotePromo() {
         {phase === "after" ? (
           <FadeIn delay={150} duration={700}>
             <p className="mx-auto mt-8 max-w-xl text-zinc-600 dark:text-zinc-400">
-              Thank you to everyone who voted. The results will be announced soon.
+              Thank you to everyone who voted. The results are in.
             </p>
+            <a
+              href="/vote/results"
+              className="vote-bubble mt-8 inline-flex items-center gap-2 rounded-full px-7 py-3 text-base font-semibold text-zinc-900 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:text-zinc-50"
+            >
+              See the results
+              <BarChart3 className="h-4 w-4" aria-hidden />
+            </a>
           </FadeIn>
         ) : (
           <>
